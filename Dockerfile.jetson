@@ -5,7 +5,7 @@
 #
 # Build on the Jetson (recommended):
 #   docker build -f Dockerfile.jetson -t ghcr.io/mxslms/edge-ai-vision:jetson .
-FROM ultralytics/ultralytics:8.4.115-jetson-jetpack6
+FROM ultralytics/ultralytics:8.4.220-jetson-jetpack6
 
 # Patch generic Ubuntu OS packages Ultralytics hasn't rebuilt against --
 # confirmed via Trivy that 100% of this image's HIGH/CRITICAL findings are
@@ -18,6 +18,13 @@ FROM ultralytics/ultralytics:8.4.115-jetson-jetpack6
 RUN dpkg -l | grep -iE 'nvidia|cuda|l4t|tensorrt|cudnn' | awk '{print $2}' | xargs -r apt-mark hold && \
     apt-get update && apt-get upgrade -y && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# The base image ships uv's download cache under /root/.cache/uv (wheels for
+# keras, torch, setuptools, ...). Nothing reads it at runtime, but Trivy
+# reports every vulnerable package in it -- most of this repo's code
+# scanning alerts. This hides the files from the final filesystem; the base
+# layer itself is unchanged, so the image does not shrink.
+RUN rm -rf /root/.cache/uv
 
 WORKDIR /usr/src/app
 

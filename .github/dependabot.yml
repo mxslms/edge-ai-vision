@@ -1,9 +1,15 @@
 version: 2
 updates:
+  # Grouped so CI-only bumps land as one PR. A PR that only touches the
+  # workflow skips the Jetson build job (path filter), so separate action
+  # PRs never exercised the actions they bumped.
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      base-images:
+        patterns: ["ultralytics/*"]
 
   - package-ecosystem: "pip"
     directory: "/"
@@ -14,3 +20,6 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      ci-actions:
+        patterns: ["*"]
